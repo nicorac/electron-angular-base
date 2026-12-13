@@ -1,0 +1,46 @@
+{
+  "name": "renderer",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "serve": "ng serve",
+    "build": "ng build -c production --base-href ./ --output-path=../main/dist/renderer",
+    "build:dev": "ng build -c development --base-href ./",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "ng lint",
+    "lint:fix": "ng lint --fix",
+    "extract-i18n": "ng extract-i18n",
+    "vite": "vite"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@local/shared": "*",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/localize": "22.3.4",
+    "@types/jasmine": "~7.0.0",
+    "angular-eslint": "22.8.0",
+    "eslint": "^9.29.0",
+    "jasmine-core": "~7.1.0",
+    "karma": "~6.4.4",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.1",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.3.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
