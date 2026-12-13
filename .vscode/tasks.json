@@ -1,0 +1,62 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Dedicated terminal for renderer/app server
+      "label": "app:serve",
+      "type": "npm",
+      "script": "app:serve",
+      "isBackground": true,
+      "presentation": {
+        "panel": "new",
+        "focus": false
+      },
+      "problemMatcher": {
+        "pattern": [
+          {
+            "regexp": ".",
+            "file": 1,
+            "location": 2,
+            "message": 3
+          }
+        ],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Initial chunk files",
+          "endsPattern": "(to show help)"
+        }
+      }
+    },
+    {
+      // Dedicated terminal for electron process
+      "label": "electron:serve",
+      "type": "npm",
+      "script": "electron:serve",
+      "isBackground": true,
+      "presentation": {
+        "panel": "new",
+        "focus": false
+      },
+      "options": {
+        "env": {
+          "ELECTRON_DEBUG": "1"
+        }
+      },
+      "problemMatcher": {
+        "pattern": [
+          {
+            "regexp": ".",
+            "file": 1,
+            "location": 2,
+            "message": 3
+          }
+        ],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "File change detected",
+          "endsPattern": "Found \\d+ errors\\. Watching for file changes\\."
+        }
+      }
+    },
+  ]
+}
