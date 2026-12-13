@@ -1,0 +1,70 @@
+// .vscode/launch.json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Hidden from quick launch dropdown, still used by the compound
+      "name": "Debug Main",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "electron:serve",
+      ],
+      "autoAttachChildProcesses": true,
+      "env": {
+        "ELECTRON_DEBUG": "1",
+      },
+      "timeout": 30000,
+      "restart": true,
+      "sourceMaps": true,
+      "sourceMapPathOverrides": {
+        "../../src/*": "${workspaceFolder}/packages/main/src/*"
+      },
+      "outFiles": [
+        "${workspaceFolder}/packages/main/dist/**/*.js",
+        "!${workspaceFolder}/**/node_modules/**"
+      ],
+      "presentation": {
+        "order": 1,
+        "group": "internal"
+      }
+    },
+    {
+      // Hidden from quick launch dropdown, still used by the compound
+      "name": "Debug Renderer",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9222,
+      "timeout": 30000,
+      "preLaunchTask": "app:serve",
+      "restart": true,
+      "url": "http://localhost:4200/*",
+      "webRoot": "${workspaceFolder}",
+      "sourceMaps": true,
+      "sourceMapPathOverrides": {
+        "src/*": "${workspaceFolder}/packages/renderer/src/*"
+      },
+      "presentation": {
+        "order": 2,
+        "group": "internal"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      // Primary launch configuration visible in the Run and Debug menu
+      "name": "Debug Full Electron + Angular",
+      "configurations": [
+        "Debug Main",
+        "Debug Renderer"
+      ],
+      "presentation": {
+        "group": "Main",
+        "order": 1
+      },
+      "stopAll": true
+    }
+  ]
+}
