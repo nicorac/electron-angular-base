@@ -12,7 +12,7 @@ const cfg = tseslint.config({
           // so the project service can't find it via the default tsconfig.
           // Point those files at tsconfig.preload.json instead.
           projectService: {
-            allowDefaultProject: ['src/preload/*.ts', 'src/preload/types/*.ts'],
+            // allowDefaultProject: ['src/preload/*.ts', 'src/preload/types/*.ts'],
             defaultProject: './tsconfig.preload.json'
           },
           tsconfigRootDir: import.meta.dirname

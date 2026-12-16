@@ -1,6 +1,6 @@
 import { app, BrowserWindow, shell } from 'electron';
 import path from 'path';
-import { AppWindowType } from '@local/shared/types.js';
+import { AppWindowType } from '@local/shared';
 import { serve } from './config.js';
 import logger from './logger.js';
 
