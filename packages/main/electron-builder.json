@@ -11,7 +11,8 @@
   "npmRebuild": false,
   "files": ["./dist/**/*", "./assets/**/*", "./package.json"],
   "win": {
-    "target": ["nsis", "portable"]
+    // "target": ["nsis", "portable"]
+    "target": ["portable"]
   },
   "nsis": {
     "artifactName": "${productName}-v${version}-Setup.${ext}"
