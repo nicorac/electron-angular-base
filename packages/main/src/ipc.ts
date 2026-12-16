@@ -22,12 +22,12 @@ export const setupIpcHandlers = (): void => {
     else win.maximize();
   });
 
-  // ─── Commands forwarded to karaoke window -────────────────────────────────
-  forward('karaoke:ping', event => {
+  // ─── Commands forwarded to other window -────────────────────────────────
+  forward('forward:ping', event => {
     // detect the sender window
     const senderWin = BrowserWindow.fromWebContents(event.sender);
     // send the message to the other one
-    return senderWin === AppWindows.karaoke ? AppWindows.main : AppWindows.karaoke;
+    return senderWin === AppWindows.public ? AppWindows.control : AppWindows.public;
   });
 
   // ─── App info ─────────────────────────────────────────────────────────────

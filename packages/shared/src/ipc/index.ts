@@ -50,7 +50,7 @@ const INVOKE_CHANNEL_DEFS = {
 
 // these channels are forwarded my main from a render win to another
 const FORWARDED_CHANNEL_DEFS = {
-  'karaoke:ping': [],
+  'forward:ping': [],
 };
 
 /** renderer → main fire-and-forget (ipcMain.on / ipcRenderer.send) */
@@ -69,7 +69,7 @@ const PUSH_CHANNEL_DEFS = {
 
 // /** mainWindow -> main -> karaoke window broadcast */
 // const COMMAND_CHANNEL_DEFS = {
-//   'karaoke:ping': {} as { text: string },
+//   'forward:ping': {} as { text: string },
 // };
 
 // ─────────────────────────────────────────────────────────────────────────────

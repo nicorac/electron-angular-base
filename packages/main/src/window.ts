@@ -11,13 +11,13 @@ const iconPath = './assets/icons/icon-512.png';
 
 // app window references
 export const AppWindows: Partial<Record<AppWindowType, BrowserWindow>> = {
-  main: undefined,
-  karaoke: undefined,
+  control: undefined,
+  public: undefined,
 }
 
 export function createAppWindows() {
-  createWindow('main');
-  createWindow('karaoke');
+  createWindow('control');
+  createWindow('public');
 }
 
 /**
@@ -28,9 +28,6 @@ export function createWindow(windowType: AppWindowType): BrowserWindow {
   if (AppWindows[windowType]) {
     return AppWindows[windowType];
   }
-
-  const serveURL = `${baseServeURL}/${windowType}`;
-  const distURL = `${baseDistURL}#${windowType}`;
 
   const win: BrowserWindow = new BrowserWindow({
     width: 600,
@@ -49,9 +46,9 @@ export function createWindow(windowType: AppWindowType): BrowserWindow {
   });
 
   if (serve) {
-    win.loadURL(serveURL);
+    win.loadURL(`${baseServeURL}/#/${windowType}`);
   } else {
-    win.loadFile(distURL);
+    win.loadFile(baseDistURL, { hash: windowType });
   }
 
   // Open hyperlinks in external browser

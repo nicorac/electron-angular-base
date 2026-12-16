@@ -1,4 +1,9 @@
 /**
  * Type of application window
  */
-export type AppWindowType = 'main' | 'karaoke';
+export const AppWindowType = {
+  control: 'control', // the main application window, used to manage the application
+  public: 'public'    // the window shown to the audience
+} as const;
+
+export type AppWindowType = (typeof AppWindowType)[keyof typeof AppWindowType];

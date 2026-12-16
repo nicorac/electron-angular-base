@@ -19,7 +19,7 @@ export class ElectronService {
     void this.loadVersions();
 
     // attach to listeners
-    window.electronApi.on('karaoke:ping', (args) => {
+    window.electronApi.on('forward:ping', (args) => {
       console.log(`on: ${args}`);
     });
   }
@@ -63,7 +63,7 @@ export class ElectronService {
   // Comands to karaoke window
 
   ping(): void {
-    if (this.isElectron) window.electronApi.send('karaoke:ping');
+    if (this.isElectron) window.electronApi.send('forward:ping');
   }
 
   // ─── App info ─────────────────────────────────────────────────────────────
