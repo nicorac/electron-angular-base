@@ -1,1 +1,9 @@
-<p>Public page works!</p>
+<p>Public page</p>
+<div>
+  <p>Last ping from: {{ lastPingSender() ?? 'none' }}</p>
+  <p>Count: {{ pingCount() }}</p>
+</div>
+
+<button (click)="sendToControlPage()">
+  Press here to send a message the other page
+</button>

@@ -1,2 +1,2 @@
-export * from './ipc/index.js';
+export * from './ipc/ipc-messages.js';
 export * from './types.js';

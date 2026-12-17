@@ -1,25 +1,38 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ElectronService } from '../../services/electron/electron.service';
 
 @Component({
-  imports: [],
   selector: 'app-control-page',
   styleUrl: './control-page.scss',
   templateUrl: './control-page.html',
+  imports: [],
 })
-export class ControlPageComponent implements OnInit {
+export class ControlPageComponent {
 
-  private ipc = inject(ElectronService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly ipc = inject(ElectronService);
+  public readonly lastPingSender = signal<string | null>(null);
+  public readonly pingCount = signal<number>(0);
 
-  ngOnInit(): void {
-    //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
-    //Add 'implements OnInit' to the class.
-    console.log('init');
+  constructor() {
+
+    // Subscribe to incoming IPC messages routed from main or peer renderer
+    const unsubscribe = this.ipc.onMessage((msg, meta) => {
+      if (msg.type === 'app:ping') {
+        this.lastPingSender.set(meta.from);
+        this.pingCount.update((count) => count + 1);
+      }
+    });
+
+    // Clean up IPC listener when the component is destroyed
+    this.destroyRef.onDestroy(() => {
+      unsubscribe();
+    });
+
   }
 
-  ping() {
-    console.log('ping');
-    this.ipc.ping();
+  sendToPublicPage() {
+    this.ipc.sendToRenderer('public', 'app:ping');
   }
 
 }

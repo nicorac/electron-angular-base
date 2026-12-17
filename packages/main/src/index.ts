@@ -2,15 +2,17 @@ import { app, BrowserWindow } from 'electron';
 import unhandled from 'electron-unhandled';
 import path from 'path';
 import { serve } from './config.js';
-import { setupIpcHandlers } from './ipc.js';
+import { createIpcBridge } from './ipc-bridge.js';
 import logger from './logger.js';
 import { setupHotReload } from './utils.js';
-import { createAppWindows } from './window.js';
+import { createAppWindows, getAppWindowGetters } from './window.js';
 
 if (serve) {
   import('electron-debug')
     .then(debug => debug.default({ isEnabled: true, showDevTools: false }));
 }
+
+const ipcBridge = createIpcBridge(getAppWindowGetters());
 
 /**
  * Catch unhandled errors and promise rejections in your Electron app.
@@ -42,7 +44,7 @@ if (process.env.ELECTRON_DEBUG) {
 app
   .whenReady()
   .then(() => {
-    setupIpcHandlers();
+    ipcBridge.register();
     createAppWindows();
   })
   .catch(handleCrash);

@@ -6,13 +6,13 @@ import { PublicPageComponent } from './pages/public-page/public-page';
 export const routes: Routes = [
   {
     path: AppWindowType.control,
-    title: 'Karaoke Show - Main window',
+    title: 'Control window',
     component: ControlPageComponent,
     pathMatch: 'full'
   },
   {
     path: AppWindowType.public,
-    title: 'Karaoke Show - Stage window',
+    title: 'Public window',
     component: PublicPageComponent,
     pathMatch: 'full'
   },

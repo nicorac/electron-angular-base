@@ -1,76 +1,77 @@
-import { DestroyRef, inject, Service, signal, Signal } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
 
-import type { AppVersions, Platform, UpdaterStatus } from '@local/shared';
+import type {
+  AppIpcApi,
+  BroadcastTarget,
+  IpcInvokeArgs,
+  IpcInvokeCommand,
+  IpcInvokeResult,
+  IpcSendMap,
+  IpcSendMessage,
+  RendererRole
+} from '@local/shared';
 
-@Service()
+export type IpcMessageListener = (
+  msg: IpcSendMessage,
+  meta: { from: 'main' | RendererRole }
+) => void;
+
+@Injectable({
+  providedIn: 'root'
+})
 export class ElectronService {
+
   private readonly destroyRef = inject(DestroyRef);
+  private readonly api: AppIpcApi | undefined = globalThis.window?.appIpc;
+  private readonly listeners = new Set<IpcMessageListener>();
+  private readonly detachBridgeListener: (() => void) | null = null;
 
-  private readonly _versions = signal<AppVersions | null>(null);
-  private readonly _updaterStatus = signal<UpdaterStatus>({ state: 'idle' });
+  public constructor() {
+    if (this.api) {
+      // Fan out incoming bridge messages to all Angular subscribers
+      this.detachBridgeListener = this.api.onMessage((msg, meta) => {
+        for (const listener of this.listeners) {
+          listener(msg, meta);
+        }
+      });
+    }
 
-  readonly versions: Signal<AppVersions | null> = this._versions.asReadonly();
-  readonly updaterStatus: Signal<UpdaterStatus> = this._updaterStatus.asReadonly();
-
-  constructor() {
-    if (!this.isElectron) return;
-    // const off = window.electronApi.on('updater:status', status => this._updaterStatus.set(status));
-    // this.destroyRef.onDestroy(off);
-    void this.loadVersions();
-
-    // attach to listeners
-    window.electronApi.on('forward:ping', (args) => {
-      console.log(`on: ${args}`);
+    this.destroyRef.onDestroy(() => {
+      this.detachBridgeListener?.();
+      this.listeners.clear();
     });
   }
 
-  // ─── Environment detection ─────────────────────────────────────────────────
-
-  get isElectron(): boolean {
-    return typeof window !== 'undefined' && !!window.electronApi;
+  public sendToMain<T extends keyof IpcSendMap>(type: T, args?: IpcSendMap[T]): void {
+    this.api?.sendToMain(type, args);
   }
 
-  get platform(): Platform | 'web' {
-    return this.isElectron ? window.process.platform : 'web';
+  public sendToRenderer<T extends keyof IpcSendMap>(
+    target: BroadcastTarget,
+    type: T,
+    args?: IpcSendMap[T]
+  ): void {
+    this.api?.sendToRenderer(target, type, args);
   }
 
-  get isWindows(): boolean {
-    return this.platform === 'win32';
+  public invoke<C extends IpcInvokeCommand>(
+    command: C,
+    args?: IpcInvokeArgs<C>
+  ): Promise<IpcInvokeResult<C>> {
+    if (!this.api) {
+      return Promise.reject(new Error('Electron IPC bridge is not available in this context'));
+    }
+
+    return this.api.invoke(command, args);
   }
 
-  get isMac(): boolean {
-    return this.platform === 'darwin';
+  public onMessage(listener: IpcMessageListener): () => void {
+    this.listeners.add(listener);
+
+    // Return unsubscribe callback for component/service cleanup
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
-  get isLinux(): boolean {
-    return this.platform === 'linux';
-  }
-
-  // ─── Window controls ──────────────────────────────────────────────────────
-
-  closeWindow(): void {
-    if (this.isElectron) window.electronApi.send('window:close');
-  }
-
-  minimizeWindow(): void {
-    if (this.isElectron) window.electronApi.send('window:minimize');
-  }
-
-  toggleMaximize(): void {
-    if (this.isElectron) window.electronApi.send('window:maximize');
-  }
-
-  // Comands to karaoke window
-
-  ping(): void {
-    if (this.isElectron) window.electronApi.send('forward:ping');
-  }
-
-  // ─── App info ─────────────────────────────────────────────────────────────
-
-  async loadVersions(): Promise<void> {
-    if (!this.isElectron) return;
-    const versions = await window.electronApi.invoke('app:versions');
-    this._versions.set(versions);
-  }
 }

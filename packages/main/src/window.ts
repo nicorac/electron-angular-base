@@ -1,21 +1,37 @@
 import { app, BrowserWindow, shell } from 'electron';
 import path from 'path';
-import { AppWindowType } from '@local/shared';
 import { serve } from './config.js';
 import logger from './logger.js';
 
+import type { RendererRole } from '@local/shared';
+import type { WindowGetters } from './ipc-router.js';
 const baseServeURL = 'http://localhost:4200';
 const baseDistURL = './dist/renderer/browser/index.html';
 const preloadPath = './dist/main/preload/index.js';
 const iconPath = './assets/icons/icon-512.png';
 
-// app window references
-export const AppWindows: Partial<Record<AppWindowType, BrowserWindow>> = {
+// App window references keyed by renderer role
+export const AppWindows: Partial<Record<RendererRole, BrowserWindow>> = {
   control: undefined,
-  public: undefined,
+  public: undefined
+};
+
+export function getControlWindow(): BrowserWindow | null {
+  return AppWindows.control ?? null;
 }
 
-export function createAppWindows() {
+export function getPublicWindow(): BrowserWindow | null {
+  return AppWindows.public ?? null;
+}
+
+export function getAppWindowGetters(): WindowGetters {
+  return {
+    getControlWindow,
+    getPublicWindow
+  };
+}
+
+export function createAppWindows(): void {
   createWindow('control');
   createWindow('public');
 }
@@ -23,16 +39,18 @@ export function createAppWindows() {
 /**
  * Creates an application window
  */
-export function createWindow(windowType: AppWindowType): BrowserWindow {
+function createWindow(windowRole: RendererRole): BrowserWindow {
 
-  if (AppWindows[windowType]) {
-    return AppWindows[windowType];
+  if (AppWindows[windowRole]) {
+    return AppWindows[windowRole];
   }
 
   const win: BrowserWindow = new BrowserWindow({
     width: 600,
     height: 450,
-    title: windowType,
+    name: windowRole,
+    windowStatePersistence: true,
+    title: windowRole,
     autoHideMenuBar: true,
     icon: path.join(app.getAppPath(), iconPath),
     webPreferences: {
@@ -46,15 +64,15 @@ export function createWindow(windowType: AppWindowType): BrowserWindow {
   });
 
   if (serve) {
-    win.loadURL(`${baseServeURL}/#/${windowType}`);
+    void win.loadURL(`${baseServeURL}/#/${windowRole}`);
   } else {
-    win.loadFile(baseDistURL, { hash: windowType });
+    void win.loadFile(path.join(app.getAppPath(), baseDistURL), { hash: windowRole });
   }
 
   // Open hyperlinks in external browser
-  const wc = win.webContents;
-  wc.on('will-navigate', (e, url) => {
-    if (url != wc.getURL()) {
+  const wwc = win.webContents;
+  wwc.on('will-navigate', (e, url) => {
+    if (url !== wwc.getURL()) {
       e.preventDefault();
       shell.openExternal(url).catch(handleWindowError);
     }
@@ -62,7 +80,7 @@ export function createWindow(windowType: AppWindowType): BrowserWindow {
 
   // Never open new Electron windows/popups — external http(s) URLs go to the
   // system browser, everything else is denied.
-  wc.setWindowOpenHandler(({ url }) => {
+  wwc.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) {
       shell.openExternal(url).catch(handleWindowError);
     }
@@ -70,21 +88,20 @@ export function createWindow(windowType: AppWindowType): BrowserWindow {
   });
 
   // This app needs no camera/mic/geolocation/notifications — deny by default.
-  wc.session.setPermissionRequestHandler((_webContents, _permission, callback) => {
+  wwc.session.setPermissionRequestHandler((_webContents, _permission, callback) => {
     callback(false);
   });
 
   win.on('closed', () => {
-    win.destroy();
-    AppWindows[windowType] = undefined;
+    AppWindows[windowRole] = undefined;
   });
 
-  // store reference
-  AppWindows[windowType] = win;
-
+  // Store reference
+  AppWindows[windowRole] = win;
   return win;
+
 }
 
-const handleWindowError = (error: Error) => {
+const handleWindowError = (error: Error): void => {
   logger.error('Window Error:', error);
 };
